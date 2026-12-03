@@ -1,7 +1,9 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import Navbar from './components/Navbar'
+import ProtectedRoute from './components/ProtectedRoute'
 import { UserProvider } from './context/UserContext'
 import Arena from './pages/Arena'
+import AuthPage from './pages/AuthPage'
 import ChallengeDetail from './pages/ChallengeDetail'
 import CreateChallenge from './pages/CreateChallenge'
 import Leaderboard from './pages/Leaderboard'
@@ -25,9 +27,11 @@ export default function App() {
         <Navbar />
         <Routes>
           <Route path="/" element={<Arena />} />
-          <Route path="/create" element={<CreateChallenge />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/signup" element={<AuthPage mode="signup" />} />
+          <Route path="/create" element={<ProtectedRoute><CreateChallenge /></ProtectedRoute>} />
           <Route path="/challenge/:id" element={<ChallengeDetail />} />
-          <Route path="/verify" element={<VerifyFeed />} />
+          <Route path="/verify" element={<ProtectedRoute><VerifyFeed /></ProtectedRoute>} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

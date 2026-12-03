@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../context/UserContext'
 import { createChallenge } from '../services/proofStakeService'
@@ -6,7 +6,7 @@ import { createChallenge } from '../services/proofStakeService'
 const stakeOptions = ['50', '100', '250', 'custom']
 
 export default function CreateChallenge() {
-  const { currentUser, loadingUser, setArenaPromptOpen, refreshUser } = useUser()
+  const { currentUser, refreshUser } = useUser()
   const navigate = useNavigate()
   const [form, setForm] = useState({
     title: '',
@@ -19,10 +19,6 @@ export default function CreateChallenge() {
   const [customStake, setCustomStake] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    if (!loadingUser && !currentUser) setArenaPromptOpen(true)
-  }, [currentUser, loadingUser, setArenaPromptOpen])
 
   const setField = (field, value) => {
     setForm(current => ({ ...current, [field]: value }))
@@ -51,14 +47,14 @@ export default function CreateChallenge() {
       return
     }
     if (!currentUser) {
-      setArenaPromptOpen(true)
+      navigate('/login', { state: { from: { pathname: '/create' } } })
       return
     }
 
     setBusy(true)
     setError('')
     try {
-      const challenge = await createChallenge({ ...form, entry_stake: stakeValue }, currentUser)
+      const challenge = await createChallenge({ ...form, entry_stake: stakeValue })
       await refreshUser()
       navigate(`/challenge/${challenge.id}`)
     } catch (submitError) {

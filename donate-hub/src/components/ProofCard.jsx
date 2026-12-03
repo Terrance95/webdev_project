@@ -1,8 +1,9 @@
 import { Check, Flag } from 'lucide-react'
-import { useUser } from '../context/UserContext'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 export default function ProofCard({ proof, currentUser, onVote, busy }) {
-  const { setArenaPromptOpen } = useUser()
+  const navigate = useNavigate()
+  const location = useLocation()
   const isOwnProof = currentUser?.id === proof.profile_id
   const statusClass = proof.status === 'verified'
     ? 'pill-green'
@@ -64,7 +65,7 @@ export default function ProofCard({ proof, currentUser, onVote, busy }) {
             ) : (
               <button
                 type="button"
-                onClick={() => setArenaPromptOpen(true)}
+                onClick={() => navigate('/login', { state: { from: location } })}
                 className="button-secondary w-full"
               >
                 Enter the Arena to verify

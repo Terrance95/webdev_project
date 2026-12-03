@@ -1,32 +1,19 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { getOrCreateProfile, getProfile } from '../services/proofStakeService'
+import { getCurrentSession, logIn, logOut, signUp } from '../services/authService'
 
 const UserContext = createContext(null)
-const SESSION_KEY = 'proofstake_profile_id'
 
 export function UserProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null)
   const [loadingUser, setLoadingUser] = useState(true)
   const [sessionError, setSessionError] = useState('')
-  const [arenaPromptOpen, setArenaPromptOpen] = useState(false)
 
   const refreshUser = useCallback(async () => {
-    const id = localStorage.getItem(SESSION_KEY)
-    if (!id) {
-      setCurrentUser(null)
-      return null
-    }
-
-    const profile = await getProfile(id)
-    if (!profile) {
-      localStorage.removeItem(SESSION_KEY)
-      setCurrentUser(null)
-      return null
-    }
-    setCurrentUser(profile)
+    const user = await getCurrentSession()
+    setCurrentUser(user)
     setSessionError('')
-    return profile
+    return user
   }, [])
 
   useEffect(() => {
@@ -35,19 +22,24 @@ export function UserProvider({ children }) {
       .finally(() => setLoadingUser(false))
   }, [refreshUser])
 
-  const loginOrCreateUser = async username => {
-    const profile = await getOrCreateProfile(username)
-    localStorage.setItem(SESSION_KEY, profile.id)
-    setCurrentUser(profile)
+  const login = async credentials => {
+    const user = await logIn(credentials)
+    setCurrentUser(user)
     setSessionError('')
-    setArenaPromptOpen(false)
-    return profile
+    return user
   }
 
-  const logout = () => {
-    localStorage.removeItem(SESSION_KEY)
+  const signup = async credentials => {
+    const user = await signUp(credentials)
+    setCurrentUser(user)
+    setSessionError('')
+    return user
+  }
+
+  const logout = async () => {
+    await logOut()
     setCurrentUser(null)
-    setArenaPromptOpen(false)
+    setSessionError('')
   }
 
   return (
@@ -55,11 +47,10 @@ export function UserProvider({ children }) {
       currentUser,
       loadingUser,
       sessionError,
-      loginOrCreateUser,
-      refreshUser,
+      login,
+      signup,
       logout,
-      arenaPromptOpen,
-      setArenaPromptOpen,
+      refreshUser,
     }}>
       {children}
     </UserContext.Provider>

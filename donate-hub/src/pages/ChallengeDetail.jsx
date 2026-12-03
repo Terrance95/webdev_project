@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Check, Copy, Upload, X } from 'lucide-react'
 import { useUser } from '../context/UserContext'
 import ProofCard from '../components/ProofCard'
@@ -16,7 +16,9 @@ const maxImageSize = 5 * 1024 * 1024
 
 export default function ChallengeDetail() {
   const { id } = useParams()
-  const { currentUser, setArenaPromptOpen, refreshUser } = useUser()
+  const { currentUser, refreshUser } = useUser()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [details, setDetails] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -73,7 +75,7 @@ export default function ChallengeDetail() {
 
   const act = async operation => {
     if (!currentUser) {
-      setArenaPromptOpen(true)
+      navigate('/login', { state: { from: location } })
       return false
     }
 
@@ -122,7 +124,6 @@ export default function ChallengeDetail() {
     }
     await act(() => verifyProof({
       proofId: proof.id,
-      verifierId: currentUser.id,
       verdict,
       reason,
     }))
@@ -210,7 +211,7 @@ export default function ChallengeDetail() {
             <button
               type="button"
               disabled={busy || challenge.status !== 'active'}
-              onClick={() => act(() => joinChallenge(challenge.id, currentUser))}
+              onClick={() => act(() => joinChallenge(challenge.id))}
               className="button-primary"
             >
               {busy ? 'Locking Stake…' : 'Join & Lock Stake'}
@@ -283,7 +284,6 @@ export default function ChallengeDetail() {
                   onClick={async () => {
                     const submitted = await act(() => submitProof({
                       challengeId: challenge.id,
-                      profileId: currentUser.id,
                       dayNumber: day,
                       caption,
                       file,

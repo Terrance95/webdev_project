@@ -17,31 +17,22 @@ function navClass({ isActive }) {
 }
 
 export default function Navbar() {
-  const {
-    currentUser,
-    loginOrCreateUser,
-    logout,
-    arenaPromptOpen,
-    setArenaPromptOpen,
-    sessionError,
-  } = useUser()
-  const [name, setName] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { currentUser, loadingUser, logout, sessionError } = useUser()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [logoutBusy, setLogoutBusy] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
 
   const closeMenu = () => setMenuOpen(false)
-  const submit = async event => {
-    event.preventDefault()
-    setBusy(true)
-    setError('')
+  const onLogout = async () => {
+    setLogoutBusy(true)
+    setLogoutError('')
     try {
-      await loginOrCreateUser(name)
-      setName('')
-    } catch (submitError) {
-      setError(submitError.message)
+      await logout()
+      closeMenu()
+    } catch (error) {
+      setLogoutError(error.message)
     } finally {
-      setBusy(false)
+      setLogoutBusy(false)
     }
   }
 
@@ -65,29 +56,33 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-2">
-            {currentUser ? (
+            {loadingUser ? (
+              <span className="hidden h-9 w-24 animate-pulse rounded-lg bg-zinc-900 sm:block" aria-label="Loading session" />
+            ) : currentUser ? (
               <>
                 <span className="hidden rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-sm font-bold text-amber-300 sm:block">
                   <Zap className="mr-1 inline size-3" />
                   <span className="tabular-nums">{currentUser.stakes_balance}</span> Stakes
                 </span>
+                <span className="hidden max-w-36 truncate text-sm font-bold sm:block">{currentUser.username}</span>
                 <button
                   type="button"
-                  onClick={() => setArenaPromptOpen(true)}
-                  className="max-w-32 truncate rounded-lg border border-zinc-700 px-3 py-2 text-sm font-bold hover:bg-zinc-900 sm:max-w-44"
-                  title={`Switch player (currently ${currentUser.username})`}
+                  disabled={logoutBusy}
+                  onClick={onLogout}
+                  className="rounded-lg border border-zinc-700 px-3 py-2 text-sm font-bold hover:bg-zinc-900 disabled:opacity-60"
                 >
-                  {currentUser.username}
+                  {logoutBusy ? 'Logging out…' : 'Log out'}
                 </button>
               </>
             ) : (
-              <button
-                type="button"
-                onClick={() => setArenaPromptOpen(true)}
-                className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-bold text-black hover:bg-emerald-400"
-              >
-                Enter Arena
-              </button>
+              <>
+                <Link to="/login" className="rounded-lg border border-zinc-700 px-3 py-2 text-sm font-bold hover:bg-zinc-900">
+                  Log in
+                </Link>
+                <Link to="/signup" className="rounded-lg bg-emerald-500 px-3 py-2 text-sm font-bold text-black hover:bg-emerald-400">
+                  Sign up
+                </Link>
+              </>
             )}
             <button
               type="button"
@@ -108,69 +103,29 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            {currentUser && (
-              <span className="px-3 py-2 text-sm font-bold text-amber-300">
-                <Zap className="mr-1 inline size-3" />
-                <span className="tabular-nums">{currentUser.stakes_balance}</span> Stakes
-              </span>
-            )}
+            {!loadingUser && (currentUser ? (
+              <>
+                <span className="px-3 py-2 text-sm font-bold text-amber-300">
+                  <Zap className="mr-1 inline size-3" />
+                  <span className="tabular-nums">{currentUser.stakes_balance}</span> Stakes
+                </span>
+                <button type="button" disabled={logoutBusy} onClick={onLogout} className="button-secondary text-left">
+                  {logoutBusy ? 'Logging out…' : 'Log out'}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={closeMenu} className={navClass}>Log in</Link>
+                <Link to="/signup" onClick={closeMenu} className={navClass}>Sign up</Link>
+              </>
+            ))}
           </div>
         )}
       </header>
 
-      {sessionError && (
+      {(sessionError || logoutError) && (
         <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6" role="alert">
-          <p className="errorbox">{sessionError}</p>
-        </div>
-      )}
-
-      {arenaPromptOpen && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-4"
-          onMouseDown={event => {
-            if (event.target === event.currentTarget) setArenaPromptOpen(false)
-          }}
-        >
-          <form
-            onSubmit={submit}
-            className="w-full max-w-sm rounded-2xl border border-zinc-700 bg-[#0d0f14] p-6 shadow-2xl"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="enter-arena-title"
-          >
-            <p className="eyebrow">PLAYER SESSION</p>
-            <h2 id="enter-arena-title" className="mt-2 text-2xl font-black">
-              {currentUser ? 'Switch player' : 'Enter the Arena'}
-            </h2>
-            <p className="mt-2 text-sm text-zinc-400">
-              Enter an existing username to switch players, or choose a new one to start with 500 Stakes.
-            </p>
-            <label htmlFor="player-username" className="sr-only">Player username</label>
-            <input
-              id="player-username"
-              autoFocus
-              autoComplete="username"
-              value={name}
-              onChange={event => setName(event.target.value)}
-              maxLength={24}
-              placeholder="your_username"
-              className="field mt-5"
-            />
-            {error && <p className="mt-2 text-sm text-red-400" role="alert">{error}</p>}
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button type="button" onClick={() => setArenaPromptOpen(false)} className="button-secondary flex-1">
-                Cancel
-              </button>
-              {currentUser && (
-                <button type="button" onClick={logout} className="button-secondary flex-1">
-                  Continue as guest
-                </button>
-              )}
-              <button disabled={busy || !name.trim()} className="button-primary flex-1">
-                {busy ? 'Entering…' : currentUser ? 'Switch' : 'Enter Arena'}
-              </button>
-            </div>
-          </form>
+          <p className="errorbox">{sessionError || logoutError}</p>
         </div>
       )}
     </>

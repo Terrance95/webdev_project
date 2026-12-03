@@ -40,7 +40,7 @@ export default function VerifyFeed() {
     setBusy(true)
     setError('')
     try {
-      await verifyProof({ proofId: proof.id, verifierId: currentUser.id, verdict, reason })
+      await verifyProof({ proofId: proof.id, verdict, reason })
       await refreshUser()
       await load()
     } catch (voteError) {

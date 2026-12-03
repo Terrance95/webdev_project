@@ -31,7 +31,7 @@ export default function Arena() {
   const [code, setCode] = useState('')
   const [joinError, setJoinError] = useState('')
   const [joining, setJoining] = useState(false)
-  const { currentUser, setArenaPromptOpen, refreshUser } = useUser()
+  const { currentUser, refreshUser } = useUser()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -72,14 +72,14 @@ export default function Arena() {
   const submitInvite = async event => {
     event.preventDefault()
     if (!currentUser) {
-      setArenaPromptOpen(true)
+      navigate('/login')
       return
     }
 
     setJoining(true)
     setJoinError('')
     try {
-      const challenge = await joinByInviteCode(code, currentUser)
+      const challenge = await joinByInviteCode(code)
       await refreshUser()
       navigate(`/challenge/${challenge.id}`)
     } catch (joinError) {
