@@ -21,15 +21,15 @@ The old username-only sessions cannot be securely migrated because they have no 
 
 ## Local development
 
-1. Install locked dependencies with `npm ci` using Node.js 22.
+1. Install locked dependencies with `npm ci`.
 2. Copy `.env.example` to `.env`, set the Supabase values, and generate `JWT_SECRET` with at least 32 cryptographically random bytes. For example, with Node:
 
    ```powershell
    node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
    ```
 
-3. Set `APP_ORIGIN=http://localhost:3000` when using Vercel's local dev server.
-4. Run `npx vercel dev` to serve both the SPA and API functions locally. `npm run dev` alone serves only the Vite frontend and does not provide API routes.
+3. Set `APP_ORIGIN=http://localhost:5173`.
+4. Run `npm run dev`. This starts the frontend and local API together using Node.js 22; API requests are proxied to the existing `/api` handlers.
 
 ## Vercel environment variables
 

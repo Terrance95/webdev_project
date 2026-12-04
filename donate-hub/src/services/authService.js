@@ -7,14 +7,14 @@ async function authRequest(path, body) {
   })
   const contentType = response.headers.get('content-type') || ''
   if (!contentType.includes('application/json')) {
-    throw new Error('Authentication API is unavailable. Run the app with `npx vercel dev` so the API routes are available.')
+    throw new Error('Authentication API is unavailable. Run `npm run dev` to start the frontend and API together.')
   }
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) {
     if (response.status === 401 && path === '/api/auth/me') return null
     throw new Error(payload.error || `Authentication request failed (${response.status}).`)
   }
-  return payload.user ?? payload
+  return Object.hasOwn(payload, 'user') ? payload.user : payload
 }
 
 export function signUp({ email, username, password }) {

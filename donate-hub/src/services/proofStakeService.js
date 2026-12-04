@@ -14,7 +14,7 @@ async function request(path, { method = 'GET', body } = {}) {
   })
   const contentType = response.headers.get('content-type') || ''
   if (!contentType.includes('application/json')) {
-    throw new Error('ProofStake API is unavailable. Run the app with `npx vercel dev` so the API routes are available.')
+    throw new Error('ProofStake API is unavailable. Run `npm run dev` to start the frontend and API together.')
   }
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`)

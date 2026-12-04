@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET', 'OPTIONS'])
   try {
     const user = await getAuthenticatedProfile(req)
-    if (!user) return sendJson(res, 401, { error: 'Not signed in.' })
+    if (!user) return sendJson(res, 200, { user: null })
     delete user.session_id
     return sendJson(res, 200, { user })
   } catch (error) {
